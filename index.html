@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flip Timer – Online Countdown mit Klappzahlen</title>
+  <meta name="description" content="Kostenloser Online-Timer im Stil einer klassischen Klappzahlen-Uhr. Minuten wählen, Start drücken, fertig.">
+
+  <!-- ============================================================
+       GOOGLE ADSENSE: Erst einfügen, wenn du dein AdSense-Konto hast.
+       ca-pub-XXXXXXXXXXXXXXXX durch deine Publisher-ID ersetzen.
+       WICHTIG (EU): Vorher eine von Google zertifizierte Consent-
+       Lösung (CMP) einbinden, z. B. die "Datenschutz & Mitteilungen"-
+       Funktion direkt in AdSense.
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+       ============================================================ -->
+
+  <style>
+    :root {
+      --bg: #1c1c1e;
+      --card: #3a3a3c;
+      --card-dark: #333335;
+      --text: #f2f2f2;
+      --muted: #9a9a9e;
+      --accent: #f2f2f2;
+      --h: clamp(110px, 26vw, 250px);
+      --radius: calc(var(--h) * 0.06);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    main {
+      width: 100%;
+      max-width: 1100px;
+      padding: 4vh 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    /* ---------- Gehäuse der Uhr ---------- */
+    .clock {
+      display: flex;
+      gap: calc(var(--h) * 0.12);
+      padding: calc(var(--h) * 0.12);
+      background: linear-gradient(#2a2a2c, #222224);
+      border-radius: calc(var(--radius) * 2);
+      box-shadow: 0 20px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    /* ---------- Klappkarte ---------- */
+    .card {
+      position: relative;
+      width: calc(var(--h) * 1.12);
+      height: var(--h);
+      perspective: calc(var(--h) * 4);
+      font-size: calc(var(--h) * 0.7);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .half, .flap {
+      position: absolute;
+      left: 0; right: 0;
+      height: 50%;
+      overflow: hidden;
+      backface-visibility: hidden;
+    }
+    .half span, .flap span {
+      display: block;
+      height: var(--h);
+      line-height: var(--h);
+      text-align: center;
+    }
+    .top, .flap-top {
+      top: 0;
+      background: var(--card);
+      border-radius: var(--radius) var(--radius) 0 0;
+      transform-origin: bottom;
+    }
+    .bottom, .flap-bottom {
+      bottom: 0;
+      background: var(--card-dark);
+      border-radius: 0 0 var(--radius) var(--radius);
+      transform-origin: top;
+      border-top: 2px solid #19191a;
+    }
+    .bottom span, .flap-bottom span { transform: translateY(-50%); }
+
+    .flap { display: none; z-index: 2; }
+    .flipping .flap { display: block; }
+    .flipping .flap-top { animation: flipTop .28s ease-in forwards; }
+    .flipping .flap-bottom {
+      transform: rotateX(90deg);
+      animation: flipBottom .28s ease-out .28s forwards;
+    }
+    @keyframes flipTop    { to   { transform: rotateX(-90deg); } }
+    @keyframes flipBottom { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
+
+    /* Scharniere links/rechts */
+    .card::before, .card::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: calc(var(--h) * 0.03);
+      height: calc(var(--h) * 0.14);
+      transform: translateY(-50%);
+      background: #1a1a1b;
+      border-radius: 2px;
+      z-index: 3;
+    }
+    .card::before { left: calc(var(--h) * 0.03); }
+    .card::after  { right: calc(var(--h) * 0.03); }
+
+    .label {
+      position: absolute;
+      top: calc(var(--h) * 0.06);
+      left: calc(var(--h) * 0.08);
+      font-size: calc(var(--h) * 0.09);
+      font-weight: 500;
+      color: var(--text);
+      opacity: .85;
+      z-index: 4;
+      letter-spacing: 0;
+    }
+
+    .done .card .half, .done .card .flap { animation: blink 1s steps(2) infinite; }
+    @keyframes blink { 50% { filter: brightness(1.6); } }
+
+    /* ---------- Bedienung ---------- */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    button, input {
+      font: inherit;
+      color: var(--text);
+      background: #2c2c2e;
+      border: 1px solid #444;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 16px;
+    }
+    button { cursor: pointer; transition: background .15s; }
+    button:hover { background: #3a3a3c; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .preset.active { background: var(--text); color: var(--bg); }
+    .primary {
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 700;
+      min-width: 140px;
+    }
+    .primary:hover { background: #fff; }
+    input[type=number] { width: 90px; text-align: center; }
+    label.custom { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+
+    /* ---------- Werbefläche (mit Abstand zu den Buttons!) ---------- */
+    .ad-slot {
+      width: 100%;
+      max-width: 728px;
+      min-height: 100px;
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #555;
+      font-size: 12px;
+      border: 1px dashed #333;
+      border-radius: 8px;
+    }
+
+    /* ---------- Info-Text ---------- */
+    .info {
+      max-width: 680px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .info h1 { color: var(--text); font-size: 22px; margin: 0 0 8px; }
+    .info h2 { color: var(--text); font-size: 17px; margin: 24px 0 6px; }
+
+    footer {
+      margin-top: auto;
+      padding: 24px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); margin: 0 8px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flipping .flap { display: none; }
+    }
+    :fullscreen .controls ~ *, :fullscreen footer { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="clock" id="clock" role="timer" aria-live="off">
+      <div class="card" id="minutes">
+        <span class="label">min</span>
+        <div class="half top"><span>05</span></div>
+        <div class="half bottom"><span>05</span></div>
+        <div class="flap flap-top"><span></span></div>
+        <div class="flap flap-bottom"><span></span></div>
+      </div>
+      <div class="card" id="seconds">
+        <span class="label">sec</span>
+        <div class="half top"><span>00</span></div>
+        <div class="half bottom"><span>00</span></div>
+        <div class="flap flap-top"><span></span></div>
+        <div class="flap flap-bottom"><span></span></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="row" id="presets">
+        <button class="preset" data-min="1">1 min</button>
+        <button class="preset" data-min="3">3 min</button>
+        <button class="preset active" data-min="5">5 min</button>
+        <button class="preset" data-min="10">10 min</button>
+        <button class="preset" data-min="15">15 min</button>
+        <button class="preset" data-min="25">25 min</button>
+        <button class="preset" data-min="60">60 min</button>
+      </div>
+      <div class="row">
+        <label class="custom">Eigene Zeit
+          <input type="number" id="customMin" min="1" max="99" value="5" aria-label="Minuten"> min
+        </label>
+      </div>
+      <div class="row">
+        <button class="primary" id="startBtn">Start</button>
+        <button id="resetBtn">Zurücksetzen</button>
+        <button id="fsBtn" title="Vollbild">⛶ Vollbild</button>
+      </div>
+    </div>
+
+    <!-- Werbefläche: hier später den AdSense-Anzeigenblock einsetzen -->
+    <div class="ad-slot" aria-label="Anzeige">Anzeige</div>
+
+    <section class="info">
+      <h1>Online-Timer mit Klappzahlen</h1>
+      <p>Wähle eine Dauer, drücke auf Start und behalte die Zeit im Blick. Wenn der Countdown abgelaufen ist, ertönt ein kurzer Signalton und die Anzeige blinkt.</p>
+      <h2>Tastenkürzel</h2>
+      <p><strong>Leertaste</strong> startet oder pausiert den Timer, <strong>R</strong> setzt ihn zurück, <strong>F</strong> schaltet in den Vollbildmodus.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a href="impressum.html">Impressum</a>
+    <a href="datenschutz.html">Datenschutz</a>
+  </footer>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const minCard = $('#minutes'), secCard = $('#seconds'), clock = $('#clock');
+    const startBtn = $('#startBtn'), resetBtn = $('#resetBtn'), fsBtn = $('#fsBtn');
+    const customMin = $('#customMin');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const baseTitle = document.title;
+
+    let duration = 5 * 60;   // gewählte Dauer in Sekunden
+    let remaining = duration;
+    let endTime = null;      // Zeitstempel, wenn der Timer läuft
+    let tickId = null;
+    let audioCtx = null;
+
+    const pad = (n) => String(n).padStart(2, '0');
+
+    function setCard(card, value) {
+      if (card.dataset.v === value) return;
+      const old = card.dataset.v ?? value;
+      card.dataset.v = value;
+      const [top, bottom] = card.querySelectorAll('.half span');
+      const [fTop, fBottom] = card.querySelectorAll('.flap span');
+
+      if (reduceMotion || old === value) {
+        top.textContent = bottom.textContent = value;
+        return;
+      }
+      top.textContent = value;     // obere Hälfte zeigt schon die neue Zahl
+      bottom.textContent = old;    // untere Hälfte noch die alte
+      fTop.textContent = old;      // Klappe oben fällt mit alter Zahl
+      fBottom.textContent = value; // Klappe unten fällt mit neuer Zahl ein
+      card.classList.remove('flipping');
+      void card.offsetWidth;       // Animation neu starten
+      card.classList.add('flipping');
+      clearTimeout(card._t);
+      card._t = setTimeout(() => {
+        bottom.textContent = value;
+        card.classList.remove('flipping');
+      }, 580);
+    }
+
+    function render() {
+      const m = Math.floor(remaining / 60), s = remaining % 60;
+      setCard(minCard, pad(m));
+      setCard(secCard, pad(s));
+      document.title = endTime ? `${pad(m)}:${pad(s)} – Flip Timer` : baseTitle;
+    }
+
+    function tick() {
+      remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+      render();
+      if (remaining === 0) finish();
+    }
+
+    function start() {
+      if (remaining === 0) remaining = duration;
+      clock.classList.remove('done');
+      endTime = Date.now() + remaining * 1000;
+      tickId = setInterval(tick, 200);
+      startBtn.textContent = 'Pause';
+      initAudio();
+    }
+
+    function pause() {
+      clearInterval(tickId);
+      tickId = null;
+      endTime = null;
+      startBtn.textContent = 'Weiter';
+      render();
+    }
+
+    function reset() {
+      clearInterval(tickId);
+      tickId = null;
+      endTime = null;
+      remaining = duration;
+      clock.classList.remove('done');
+      startBtn.textContent = 'Start';
+      render();
+    }
+
+    function finish() {
+      clearInterval(tickId);
+      tickId = null;
+      endTime = null;
+      clock.classList.add('done');
+      startBtn.textContent = 'Start';
+      document.title = '⏰ Zeit ist um! – Flip Timer';
+      beep();
+    }
+
+    function setDuration(min) {
+      min = Math.min(99, Math.max(1, Math.round(min) || 1));
+      duration = min * 60;
+      customMin.value = min;
+      document.querySelectorAll('.preset').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.min) === min));
+      reset();
+    }
+
+    function initAudio() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) { audioCtx = null; }
+    }
+
+    function beep() {
+      if (!audioCtx) return;
+      const t0 = audioCtx.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        const t = t0 + i * 0.4;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.32);
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    startBtn.addEventListener('click', () => (tickId ? pause() : start()));
+    resetBtn.addEventListener('click', reset);
+    fsBtn.addEventListener('click', toggleFullscreen);
+    document.querySelectorAll('.preset').forEach(b =>
+      b.addEventListener('click', () => setDuration(Number(b.dataset.min))));
+    customMin.addEventListener('change', () => setDuration(Number(customMin.value)));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); tickId ? pause() : start(); }
+      else if (e.key === 'r' || e.key === 'R') reset();
+      else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    });
+
+    render();
+  </script>
+</body>
+</html>
