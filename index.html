@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Online Timer &amp; Stopwatch – Most Simple Timer</title>
-  <meta name="description" content="A free, minimal online countdown timer and stopwatch with a classic flip clock. Type a time, press play – no sign-up, no ads, works on any device.">
+  <meta name="description" content="A free, minimal online countdown timer and stopwatch with a classic flip clock. Type a time and press play. Runs in the browser without sign-up or ads.">
   <link rel="canonical" href="https://mostsimpletimer.com/">
   <meta name="theme-color" content="#1c1c1e">
 
@@ -17,7 +17,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Most Simple Timer">
   <meta property="og:title" content="Online Timer &amp; Stopwatch – Most Simple Timer">
-  <meta property="og:description" content="A free, minimal online countdown timer and stopwatch with a classic flip clock. Type a time, press play.">
+  <meta property="og:description" content="A free, minimal online countdown timer and stopwatch with a classic flip clock. Type a time and press play.">
   <meta property="og:url" content="https://mostsimpletimer.com/">
   <meta property="og:image" content="https://mostsimpletimer.com/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -44,8 +44,11 @@
   <style>
     :root {
       --bg: #1c1c1e;
-      --card: #3a3a3c;
-      --card-dark: #333335;
+      --case-hi: #4b4c50;               /* Kunststoffgehäuse, oben */
+      --case-lo: #3a3b3e;               /* Kunststoffgehäuse, unten */
+      --card: #38383b;
+      --card-dark: #313134;
+      --digit: #ecebe6;                 /* leicht warmes Weiß der bedruckten Klappen */
       --text: #f2f2f2;
       --muted: #8e8e93;
       --h: 200px;                       /* wird per JavaScript an Fenster und Regler angepasst */
@@ -85,29 +88,19 @@
       justify-content: center;
     }
     .clock-wrap { position: relative; }
+    /* Gehäuse: Kunststoff mit Fase */
     .clock {
+      position: relative;
       display: flex;
       gap: calc(var(--h) * 0.1);
       padding: calc(var(--h) * 0.1);
-      background: linear-gradient(#2a2a2c, #222224);
-      border-radius: calc(var(--radius) * 2);
-      box-shadow: 0 20px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+      background: linear-gradient(var(--case-hi), var(--case-lo));
+      border-radius: calc(var(--radius) * 2.4);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.16),
+        inset 0 -2px 0 rgba(0,0,0,.28),
+        inset 0 0 0 calc(var(--h) * 0.045) rgba(0,0,0,.10);
     }
-    .sign {
-      position: absolute;
-      right: 100%;
-      top: 50%;
-      width: calc(var(--h) * 0.26);
-      height: calc(var(--h) * 0.065);
-      margin-right: calc(var(--h) * 0.14);
-      border-radius: calc(var(--h) * 0.014);
-      background: var(--text);
-      box-shadow: 0 3px 10px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.4);
-      opacity: 0;
-      transform: translateY(-50%) scaleX(.4);
-      transition: opacity .25s ease, transform .25s ease;
-    }
-    .negative .sign { opacity: .92; transform: translateY(-50%) scaleX(1); }
 
     /* ---------- Klappkarte ---------- */
     .card {
@@ -120,7 +113,9 @@
       letter-spacing: -0.02em;
       line-height: 1;
       font-variant-numeric: tabular-nums;
+      color: var(--digit);
       border-radius: var(--radius);
+      box-shadow: 0 calc(var(--h) * 0.01) calc(var(--h) * 0.02) rgba(0,0,0,.22);
     }
     .card.hidden { display: none; }
     .editable .card { cursor: pointer; }
@@ -139,16 +134,18 @@
     }
     .top, .flap-top {
       top: 0;
-      background: var(--card);
+      background-color: var(--card);
+      background-image: linear-gradient(rgba(255,255,255,.025), rgba(0,0,0,.05));
       border-radius: var(--radius) var(--radius) 0 0;
       transform-origin: bottom;
     }
     .bottom, .flap-bottom {
       bottom: 0;
-      background: var(--card-dark);
+      background-color: var(--card-dark);
+      background-image: linear-gradient(rgba(0,0,0,.09), rgba(0,0,0,0) 15%);
       border-radius: 0 0 var(--radius) var(--radius);
       transform-origin: top;
-      border-top: 2px solid #19191a;
+      border-top: 2px solid #1d1d1f;
     }
     .bottom span, .flap-bottom span { transform: translateY(-50%); }
 
@@ -181,8 +178,16 @@
     }
 
     /* Alarm: blinkt dauerhaft, solange der abgelaufene Timer im Minus läuft */
-    .alarm .half, .alarm .flap { animation: alarmBlink 1s steps(2) infinite; }
-    @keyframes alarmBlink { 50% { filter: brightness(1.8); } }
+    .alarm .top, .alarm .flap-top { animation: alarmBlinkTop 1s linear infinite; }
+    .alarm .bottom, .alarm .flap-bottom { animation: alarmBlinkBottom 1s linear infinite; }
+    @keyframes alarmBlinkTop {
+      0%, 49.9%  { background-color: var(--card); }
+      50%, 100%  { background-color: #68686c; }
+    }
+    @keyframes alarmBlinkBottom {
+      0%, 49.9%  { background-color: var(--card-dark); }
+      50%, 100%  { background-color: #616165; }
+    }
 
     /* ---------- Bedienung unten ---------- */
     .controls {
@@ -356,7 +361,6 @@
   <h1 class="sr-only">Online countdown timer and stopwatch</h1>
   <div class="stage">
     <div class="clock-wrap" id="clockWrap">
-      <div class="sign" aria-hidden="true"></div>
       <div class="clock" id="clock" role="timer">
         <div class="card" data-field="h">
           <span class="label">hours</span>
@@ -430,8 +434,7 @@
 
     <hr class="sep">
 
-    <!-- Deinen Buy-Me-a-Coffee-Link hier eintragen -->
-    <a class="btn coffee" href="https://buymeacoffee.com/DEINNAME" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+    <a class="btn coffee" href="https://buymeacoffee.com/tammo" target="_blank" rel="noopener">☕ Buy me a coffee</a>
     <div class="legal">
       <a href="impressum.html">Impressum</a>
       <a href="datenschutz.html">Datenschutz</a>
@@ -505,18 +508,18 @@
       }, 580);
     }
 
-    // Verteilt eine Sekundenzahl auf die sichtbaren Felder
+    // Verteilt eine Sekundenzahl auf die sichtbaren Felder.
+    // Jedes Feld zeigt seinen normalen Uhr-Anteil; nur das größte sichtbare Feld
+    // nimmt alles darüber mit auf (z. B. 90 Minuten, wenn Stunden aus sind).
     function split(totalSec, roundUp) {
       const vis = visibleFields();
-      const smallest = UNIT[vis[vis.length - 1]];
-      let value = roundUp ? Math.ceil(totalSec / smallest) * smallest
-                          : Math.floor(totalSec / smallest) * smallest;
+      const value = roundUp ? Math.ceil(totalSec) : Math.floor(totalSec);
       const out = { h: 0, m: 0, s: 0 };
-      vis.forEach((k, i) => {
-        const v = i === 0 ? Math.floor(value / UNIT[k])
-                          : Math.floor((value % UNIT[vis[i - 1]]) / UNIT[k]);
-        out[k] = Math.min(99, v);
-      });
+      const part = { h: Math.floor(value / 3600), m: Math.floor(value / 60) % 60, s: value % 60 };
+      for (const k of vis) {
+        out[k] = k === vis[0] ? Math.floor(value / UNIT[k]) : part[k];
+        out[k] = Math.min(99, out[k]);
+      }
       return out;
     }
 
@@ -672,9 +675,8 @@
       const n = visibleFields().length;
       const W = window.innerWidth, H = window.innerHeight;
       const blockUnits = n * 1.12 + (n - 1) * 0.1 + 0.2;   // Breite des Blocks in Einheiten von --h
-      const signUnits = 0.4;                                // Platz für das Minus links
       let h = (sizeRange.value / 100) * W / blockUnits;    // gewünschter Anteil an der Fensterbreite
-      h = Math.min(h, (W - 32) / (blockUnits + 2 * signUnits)); // Minus muss sichtbar bleiben
+      h = Math.min(h, (W - 32) / blockUnits);          // passt immer ins Fenster
       h = Math.min(h, (H / 2 - 100) / 0.6);                 // nicht in die Bedienelemente ragen
       h = Math.max(h, 40);
       root.style.setProperty('--h', h.toFixed(1) + 'px');
