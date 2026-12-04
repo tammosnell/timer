@@ -1,10 +1,46 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Most Simple Timer</title>
-  <meta name="description" content="Der einfachste Online-Timer: Zeit eintippen, Play drücken. Ohne Eingabe läuft er als Stoppuhr.">
+  <title>Online Timer &amp; Stopwatch – Most Simple Timer</title>
+  <meta name="description" content="A free, minimal online countdown timer and stopwatch with a classic flip clock. Type a time, press play – no sign-up, no ads, works on any device.">
+  <link rel="canonical" href="https://mostsimpletimer.com/">
+  <meta name="theme-color" content="#1c1c1e">
+
+  <!-- Favicon -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Vorschau beim Teilen (Open Graph / X) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Most Simple Timer">
+  <meta property="og:title" content="Online Timer &amp; Stopwatch – Most Simple Timer">
+  <meta property="og:description" content="A free, minimal online countdown timer and stopwatch with a classic flip clock. Type a time, press play.">
+  <meta property="og:url" content="https://mostsimpletimer.com/">
+  <meta property="og:image" content="https://mostsimpletimer.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Flip clock timer showing 00:25:00">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Strukturierte Daten für Suchmaschinen -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Most Simple Timer",
+    "url": "https://mostsimpletimer.com/",
+    "description": "A free, minimal online countdown timer and stopwatch with a classic flip clock.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
   <style>
     :root {
       --bg: #1c1c1e;
@@ -27,6 +63,17 @@
       -webkit-user-select: none;
       user-select: none;
       transition: background-color .3s ease;
+    }
+
+    /* Nur für Screenreader sichtbar */
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     /* ---------- Uhr, exakt zentriert ---------- */
@@ -306,6 +353,7 @@
   </style>
 </head>
 <body>
+  <h1 class="sr-only">Online countdown timer and stopwatch</h1>
   <div class="stage">
     <div class="clock-wrap" id="clockWrap">
       <div class="sign" aria-hidden="true"></div>
@@ -342,32 +390,32 @@
     <button class="icon-btn" id="playBtn" aria-label="Start">
       <svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
     </button>
-    <button class="icon-btn" id="stopBtn" aria-label="Zurücksetzen">
+    <button class="icon-btn" id="stopBtn" aria-label="Reset">
       <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg>
     </button>
   </div>
 
-  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menü" aria-expanded="false">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
     <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
   </button>
 
-  <div class="menu" id="menu" role="dialog" aria-label="Einstellungen">
+  <div class="menu" id="menu" role="dialog" aria-label="Settings">
     <div class="row">
       <span>Size</span>
-      <input type="range" id="sizeRange" min="44" max="100" value="64" aria-label="Größe des Timers">
+      <input type="range" id="sizeRange" min="44" max="100" value="64" aria-label="Timer size">
     </div>
 
     <div class="row">
       <span>Hours</span>
-      <label class="switch"><input type="checkbox" data-toggle="h" checked aria-label="Stunden anzeigen"><span class="track"></span></label>
+      <label class="switch"><input type="checkbox" data-toggle="h" checked aria-label="Show hours"><span class="track"></span></label>
     </div>
     <div class="row">
       <span>Minutes</span>
-      <label class="switch"><input type="checkbox" data-toggle="m" checked aria-label="Minuten anzeigen"><span class="track"></span></label>
+      <label class="switch"><input type="checkbox" data-toggle="m" checked aria-label="Show minutes"><span class="track"></span></label>
     </div>
     <div class="row">
       <span>Seconds</span>
-      <label class="switch"><input type="checkbox" data-toggle="s" checked aria-label="Sekunden anzeigen"><span class="track"></span></label>
+      <label class="switch"><input type="checkbox" data-toggle="s" checked aria-label="Show seconds"><span class="track"></span></label>
     </div>
 
     <hr class="sep">
@@ -401,7 +449,8 @@
     const menuBtn = document.getElementById('menuBtn');
     const menu = document.getElementById('menu');
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const baseTitle = document.title;
+    const pageTitle = document.title;
+    const baseTitle = 'Most Simple Timer';
     const UNIT = { h: 3600, m: 60, s: 1 };
     const ORDER = ['h', 'm', 's'];
 
@@ -491,7 +540,7 @@
       if (f && buffer) shown[f] = Number(buffer);
       for (const k of ORDER) setCard(cards[k], pad(shown[k]), animate);
       clockWrap.classList.remove('negative');
-      document.title = baseTitle;
+      document.title = pageTitle;
       for (const k of ORDER) cards[k].classList.toggle('selected', k === f);
       clock.classList.toggle('editable', state === 'idle');
     }
@@ -663,12 +712,12 @@
 
     /* ---------- Hintergrund (nur für diese Sitzung) ---------- */
     const COLORS = [
-      { name: 'Standard', value: '#1c1c1e' },
-      { name: 'Lila',     value: '#cdb4f0' },
-      { name: 'Blau',     value: '#b3d4f5' },
-      { name: 'Grün',     value: '#b9e4c9' },
+      { name: 'Default',  value: '#1c1c1e' },
+      { name: 'Purple',     value: '#cdb4f0' },
+      { name: 'Blue',     value: '#b3d4f5' },
+      { name: 'Green',     value: '#b9e4c9' },
       { name: 'Orange',   value: '#f8c9a0' },
-      { name: 'Rot',      value: '#f4b0b0' },
+      { name: 'Red',      value: '#f4b0b0' },
     ];
     const swatches = document.getElementById('swatches');
     const fileInput = document.getElementById('fileInput');
@@ -679,7 +728,7 @@
       b.className = 'swatch' + (i === 0 ? ' active' : '');
       b.style.background = c.value;
       b.title = c.name;
-      b.setAttribute('aria-label', 'Hintergrund ' + c.name);
+      b.setAttribute('aria-label', 'Background ' + c.name);
       b.addEventListener('click', () => setBgColor(c.value, b));
       swatches.appendChild(b);
     });
