@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>45 Minute Timer – Most Simple Timer</title>
+  <meta name="description" content="A free 45 minute timer with a flip clock. It is already set to 45 minutes: press play, and an alarm sounds when the time is up.">
+  <link rel="canonical" href="https://mostsimpletimer.com/45-minute-timer">
+  <meta name="theme-color" content="#1c1c1e">
+
+  <!-- Favicon -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Vorschau beim Teilen (Open Graph / X) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Most Simple Timer">
+  <meta property="og:title" content="45 Minute Timer – Most Simple Timer">
+  <meta property="og:description" content="A free 45 minute timer with a flip clock. It is already set to 45 minutes: press play, and an alarm sounds when the time is up.">
+  <meta property="og:url" content="https://mostsimpletimer.com/45-minute-timer">
+  <meta property="og:image" content="https://mostsimpletimer.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Flip clock timer showing 00:25:00">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Strukturierte Daten für Suchmaschinen -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "45 Minute Timer",
+    "url": "https://mostsimpletimer.com/45-minute-timer",
+    "description": "A free, minimal online countdown timer and stopwatch with a classic flip clock.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="stylesheet" href="timer.css">
+</head>
+<body>
+  <h1 class="sr-only">45 minute timer</h1>
+  <div class="stage">
+    <div class="clock-wrap" id="clockWrap">
+      <div class="clock" id="clock" role="timer">
+        <div class="card" data-field="h">
+          <span class="label">hours</span>
+          <div class="half top"><span>00</span></div>
+          <div class="half bottom"><span>00</span></div>
+          <div class="flap flap-top"><span></span></div>
+          <div class="flap flap-bottom"><span></span></div>
+        </div>
+        <div class="card" data-field="m">
+          <span class="label">minutes</span>
+          <div class="half top"><span>00</span></div>
+          <div class="half bottom"><span>00</span></div>
+          <div class="flap flap-top"><span></span></div>
+          <div class="flap flap-bottom"><span></span></div>
+        </div>
+        <div class="card" data-field="s">
+          <span class="label">seconds</span>
+          <div class="half top"><span>00</span></div>
+          <div class="half bottom"><span>00</span></div>
+          <div class="flap flap-top"><span></span></div>
+          <div class="flap flap-bottom"><span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="icon-btn" id="pauseBtn" aria-label="Pause" disabled>
+      <svg viewBox="0 0 24 24"><rect x="5" y="4" width="4.5" height="16" rx="1"/><rect x="14.5" y="4" width="4.5" height="16" rx="1"/></svg>
+    </button>
+    <button class="icon-btn" id="playBtn" aria-label="Start">
+      <svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+    </button>
+    <button class="icon-btn" id="stopBtn" aria-label="Reset">
+      <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg>
+    </button>
+  </div>
+
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+  </button>
+
+  <div class="menu" id="menu" role="dialog" aria-label="Settings">
+    <div class="row">
+      <span>Size</span>
+      <input type="range" id="sizeRange" min="20" max="100" value="64" aria-label="Timer size">
+    </div>
+
+    <div class="row">
+      <span>Hours</span>
+      <label class="switch"><input type="checkbox" data-toggle="h" checked aria-label="Show hours"><span class="track"></span></label>
+    </div>
+    <div class="row">
+      <span>Minutes</span>
+      <label class="switch"><input type="checkbox" data-toggle="m" checked aria-label="Show minutes"><span class="track"></span></label>
+    </div>
+    <div class="row">
+      <span>Seconds</span>
+      <label class="switch"><input type="checkbox" data-toggle="s" checked aria-label="Show seconds"><span class="track"></span></label>
+    </div>
+
+    <hr class="sep">
+
+    <p class="section-title">Background</p>
+    <div class="swatches" id="swatches"></div>
+    <div class="btn-row">
+      <button class="btn" id="uploadBtn">Upload</button>
+      <button class="btn" id="resetBgBtn">Reset</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+
+    <hr class="sep">
+
+    <div class="links">
+      <a class="btn" href="/about">About &amp; FAQ</a>
+      <a class="btn" href="https://buymeacoffee.com/tammo" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+    </div>
+    <div class="legal">
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a>
+    </div>
+  </div>
+
+  <script>window.PRESET = { h: 0, m: 45, s: 0 };</script>
+  <script src="timer.js"></script>
+</body>
+</html>
