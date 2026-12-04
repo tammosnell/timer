@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Online Timer &amp; Stopwatch – Most Simple Timer</title>
-  <meta name="description" content="A free, minimal online countdown timer and stopwatch with a classic flip clock. Type a time and press play. Runs in the browser without sign-up or ads.">
+  <meta name="description" content="Most Simple Timer is a free online countdown timer and stopwatch. Type a time and press play – nothing to set up. Leave it at zero to use it as a stopwatch.">
   <link rel="canonical" href="https://mostsimpletimer.com/">
   <meta name="theme-color" content="#1c1c1e">
 
@@ -342,7 +342,8 @@
     }
     .btn:hover { background: #48484a; }
     .menu a { color: var(--text); text-decoration: none; display: block; }
-    .menu a.coffee { display: inline-block; flex: none; padding: 8px 14px; }
+    .menu .links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .menu .links .btn { display: inline-block; flex: none; padding: 8px 14px; }
     .menu .legal a:hover { text-decoration: underline; }
     .menu .legal { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
     .menu .legal a { color: var(--muted); font-size: 12px; }
@@ -406,7 +407,7 @@
   <div class="menu" id="menu" role="dialog" aria-label="Settings">
     <div class="row">
       <span>Size</span>
-      <input type="range" id="sizeRange" min="44" max="100" value="64" aria-label="Timer size">
+      <input type="range" id="sizeRange" min="20" max="100" value="64" aria-label="Timer size">
     </div>
 
     <div class="row">
@@ -434,7 +435,10 @@
 
     <hr class="sep">
 
-    <a class="btn coffee" href="https://buymeacoffee.com/tammo" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+    <div class="links">
+      <a class="btn" href="/about">About &amp; FAQ</a>
+      <a class="btn" href="https://buymeacoffee.com/tammo" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+    </div>
     <div class="legal">
       <a href="impressum.html">Impressum</a>
       <a href="datenschutz.html">Datenschutz</a>
